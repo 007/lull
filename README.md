@@ -46,3 +46,12 @@ go build -o lull .
 ```
 
 Run the tests with `go test ./...`.
+
+## Releases
+
+Pushing a tag that starts with `v` runs `.github/workflows/release.yml`.  The workflow runs the tests, builds the three binaries listed above, and publishes them with `SHA256SUMS` as a GitHub release for that tag.
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
