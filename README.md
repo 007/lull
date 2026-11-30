@@ -1,0 +1,48 @@
+# lull
+
+A terminal screensaver. It draws an animated effect until you press a key.
+
+## Usage
+
+```
+lull [--list] [--fps n] [--filter color] [--break] [effect]
+```
+
+With no effect name, lull picks one at random. Flags may come before or after the effect name, as in `lull starfield --filter fad`.
+
+| Flag             | Meaning                                                                              |
+|------------------|--------------------------------------------------------------------------------------|
+| `--break`        | Ignore key presses. Exit only on ctrl+c or SIGINT/SIGTERM.                           |
+| `--filter color` | Recolor the output. Takes a hex color such as `fad` or `#ffaadd`, or a named filter. |
+| `--fps n`        | Frames per second, 10 to 30. Default 30.                                             |
+| `--list`         | Print the available effects and exit.                                                |
+
+Effects: `boids`, `bwplasma`, `fire`, `mystify`, `plasma`, `starfield`.
+
+Named filters: `fire`, `noise`, `rainbow`, `sunset`.
+
+## Install
+
+Download a binary for your platform from the Releases page:
+
+| Platform             | File                |
+|----------------------|---------------------|
+| macOS, Apple silicon | `lull-darwin-arm64` |
+| Linux, arm64         | `lull-linux-arm64`  |
+| Linux, x86_64        | `lull-linux-amd64`  |
+
+`SHA256SUMS` lists a checksum for each file. Check a download with `shasum -a 256 -c SHA256SUMS --ignore-missing`.
+
+Rename the file to `lull`, make it executable with `chmod +x lull`, and put it on your `PATH`.
+
+The macOS binary is ad-hoc signed but not notarized. If you download it with a browser, macOS blocks it on first run. Clear the quarantine flag with `xattr -d com.apple.quarantine lull`. Downloads made with `curl` are not quarantined.
+
+## Build from source
+
+Requires the Go version named in `go.mod`.
+
+```
+go build -o lull .
+```
+
+Run the tests with `go test ./...`.
