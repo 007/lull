@@ -7,6 +7,9 @@
 // the fed-in heat comes from a few hot spots that drift over time, and
 // the cooling comes from a smoothed noise map that scrolls upward with
 // the flames, tearing them unevenly.
+//
+// The effect draws heat as grey brightness. Palette is the fire coloring,
+// applied as a filter.
 package fire
 
 import (
@@ -21,9 +24,11 @@ const (
 	// riseSpeed is how fast heat climbs, in canvas heights per second.
 	// Each propagation step moves heat up one pixel row.
 	riseSpeed = 0.6
-	// flameHeight is roughly how far up the canvas the tallest flames
-	// reach, as a fraction of its height. It sets the mean cooling per row.
-	flameHeight = 0.75
+	// flameHeight is roughly how far up the canvas the hottest heat
+	// lasts before cooling to zero, as a fraction of its height. It sets
+	// the mean cooling per row. Visible tips stop lower, where the heat
+	// falls below the braille lit threshold.
+	flameHeight = 0.89
 	// sourceRows are hidden rows below the canvas that hold fresh heat.
 	sourceRows = 2
 	// spotWidth is the hot spot spacing as a fraction of the canvas
@@ -75,7 +80,8 @@ func (f *Fire) Init(c *screen.Canvas, rng *rand.Rand) {
 	c.Clear()
 }
 
-// Update runs the propagation steps due for dt and draws the heat.
+// Update runs the propagation steps due for dt and draws the heat as
+// grey brightness.
 func (f *Fire) Update(c *screen.Canvas, dt time.Duration) {
 	if c.W == 0 || c.H == 0 {
 		return
@@ -86,7 +92,8 @@ func (f *Fire) Update(c *screen.Canvas, dt time.Duration) {
 		f.steps--
 	}
 	for i := range c.Pix {
-		c.Pix[i] = Palette(f.heat[i])
+		v := uint8(math.Min(f.heat[i], 1) * 255)
+		c.Pix[i] = screen.RGB{R: v, G: v, B: v}
 	}
 }
 

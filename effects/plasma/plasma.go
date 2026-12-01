@@ -1,8 +1,9 @@
 // Package plasma draws the classic demoscene plasma: a sum of moving sine
 // waves mapped to color. Braille dots are on or off, so the color version
 // cuts the field into alternating bands, giving moving contour stripes at
-// full dot resolution. The greyscale version lights every dot and shows
-// the field as shades of grey at cell resolution.
+// full dot resolution. The gradient version lights every dot and shows
+// the field as a grey brightness gradient at cell resolution, for a
+// filter to recolor.
 package plasma
 
 import (
@@ -21,12 +22,12 @@ const (
 	// light every dot (a solid fill at cell resolution); 0.5 gives even
 	// stripes.
 	fill = 0.5
-	// greyCycles is how many dark-to-light cycles the greyscale version
-	// fits across the field's full span.
-	greyCycles = 1.5
-	// minGrey keeps the darkest shade above the braille lit threshold so
+	// gradientCycles is how many dark-to-light cycles the gradient
+	// version fits across the field's full span.
+	gradientCycles = 1.5
+	// minGradient keeps the darkest shade above the braille lit threshold so
 	// every cell is drawn.
-	minGrey = 0.12
+	minGradient = 0.12
 	// hueSpeed is the palette rotation in degrees per second.
 	hueSpeed = 25.0
 	// hueSpread is the hue range across the field's full span.
@@ -42,10 +43,10 @@ const (
 
 // Plasma is the effect state.
 type Plasma struct {
-	// grey selects the greyscale, every-dot-lit rendering.
-	grey bool
-	t    float64
-	hue  float64
+	// gradient selects the every-dot-lit brightness gradient rendering.
+	gradient bool
+	t        float64
+	hue      float64
 	// speed scales time so each run moves at a slightly different pace.
 	speed float64
 	// Per-column and per-row terms, rebuilt each frame. The horizontal,
@@ -60,9 +61,10 @@ func New() screen.Effect {
 	return &Plasma{}
 }
 
-// NewGrey returns a greyscale Plasma that lights every cell.
-func NewGrey() screen.Effect {
-	return &Plasma{grey: true}
+// NewGradient returns a Plasma that lights every cell with a grey
+// brightness gradient.
+func NewGradient() screen.Effect {
+	return &Plasma{gradient: true}
 }
 
 // Init sizes the lookup tables and randomizes the start.
@@ -123,15 +125,15 @@ func (p *Plasma) Update(c *screen.Canvas, dt time.Duration) {
 	}
 }
 
-// color maps a field value in [-4, 4] to a pixel. In greyscale it is a
-// shade that cycles with the field and the palette phase. In color it is
-// black between stripes, otherwise a hue taken from the field and the
-// rotating palette.
+// color maps a field value in [-4, 4] to a pixel. In the gradient
+// version it is a grey shade that cycles with the field and the palette
+// phase. In color it is black between stripes, otherwise a hue taken
+// from the field and the rotating palette.
 func (p *Plasma) color(field float64) screen.RGB {
-	if p.grey {
+	if p.gradient {
 		phase := p.hue * math.Pi / 180
-		level := 0.5 + 0.5*math.Sin(field/8*greyCycles*2*math.Pi+phase)
-		v := uint8((minGrey + (1-minGrey)*level) * 255)
+		level := 0.5 + 0.5*math.Sin(field/8*gradientCycles*2*math.Pi+phase)
+		v := uint8((minGradient + (1-minGradient)*level) * 255)
 		return screen.RGB{R: v, G: v, B: v}
 	}
 	stripe := field * bands

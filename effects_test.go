@@ -25,6 +25,19 @@ func TestEffectsSurviveCanvasSizes(t *testing.T) {
 	}
 }
 
+// TestDefaultFiltersExist checks each default filter pairs a registered
+// effect with a named filter, since main looks both up without checking.
+func TestDefaultFiltersExist(t *testing.T) {
+	for effect, filter := range defaultFilters {
+		if _, ok := effects[effect]; !ok {
+			t.Errorf("default filter for unknown effect %q", effect)
+		}
+		if _, ok := filters[filter]; !ok {
+			t.Errorf("effect %q defaults to unknown filter %q", effect, filter)
+		}
+	}
+}
+
 func TestEffectsDrawSomething(t *testing.T) {
 	for _, name := range effectNames() {
 		effect := effects[name]()

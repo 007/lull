@@ -62,6 +62,11 @@ func main() {
 		fmt.Fprintf(os.Stderr, "lull: unknown effect %q; available: %s\n", name, strings.Join(effectNames(), ", "))
 		os.Exit(2)
 	}
+	if filter == nil {
+		if defaultName, ok := defaultFilters[name]; ok {
+			filter = filters[defaultName]()
+		}
+	}
 
 	p := tea.NewProgram(screen.NewModel(name, newEffect(), rng, filter, opts.fps, opts.breakOnly))
 	if _, err := p.Run(); err != nil {

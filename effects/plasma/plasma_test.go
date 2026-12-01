@@ -76,11 +76,11 @@ func TestSeparableDiagonalMatchesDirect(t *testing.T) {
 	}
 }
 
-// TestGreyLightsEveryCellInGrey checks the greyscale version draws a
+// TestGradientLightsEveryCellInGrey checks the gradient version draws a
 // braille glyph in every cell and uses only grey pixels.
-func TestGreyLightsEveryCellInGrey(t *testing.T) {
+func TestGradientLightsEveryCellInGrey(t *testing.T) {
 	c := screen.NewCanvas(240, 120)
-	p := NewGrey()
+	p := NewGradient()
 	p.Init(c, rand.New(rand.NewPCG(1, 2)))
 	for range 30 * 10 {
 		p.Update(c, time.Second/30)

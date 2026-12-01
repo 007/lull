@@ -19,6 +19,8 @@ With no effect name, lull picks one at random. Flags may come before or after th
 
 Effects: `boids`, `bwplasma`, `fire`, `mystify`, `plasma`, `starfield`.
 
+`fire` uses the `fire` filter and `plasma` uses the `sunset` filter unless `--filter` is given.
+
 Named filters: `fire`, `noise`, `rainbow`, `sunset`.
 
 ## Install
