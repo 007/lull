@@ -54,6 +54,7 @@ Run the tests with `go test ./...`.
 Pushing a tag that starts with `v` runs `.github/workflows/release.yml`.  The workflow runs the tests, builds the three binaries listed above, and publishes them with `SHA256SUMS` as a GitHub release for that tag.
 
 ```
-git tag v0.1.0
-git push origin v0.1.0
+RELEASE_DATE=$(date +%Y%m.%-d)
+git tag v${RELEASE_DATE}.0
+git push origin v${RELEASE_DATE}.0
 ```
