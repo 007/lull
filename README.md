@@ -5,7 +5,7 @@ A terminal screensaver. It draws an animated effect until you press a key.
 ## Usage
 
 ```
-lull [--list] [--fps n] [--filter color] [--break] [effect]
+lull [--list] [--fps n] [--filter color] [--break] [--gfx] [effect]
 ```
 
 With no effect name, lull picks one at random. Flags may come before or after the effect name, as in `lull starfield --filter fad`.
@@ -15,11 +15,14 @@ With no effect name, lull picks one at random. Flags may come before or after th
 | `--break`        | Ignore key presses. Exit only on ctrl+c or SIGINT/SIGTERM.                           |
 | `--filter color` | Recolor the output. Takes a hex color such as `fad` or `#ffaadd`, or a named filter. |
 | `--fps n`        | Frames per second, 10 to 30. Default 30.                                             |
+| `--gfx`          | Draw with the kitty graphics protocol if the terminal supports it.                   |
 | `--list`         | Print the available effects and exit.                                                |
 
 Effects: `boids`, `bwplasma`, `fire`, `mystify`, `plasma`, `starfield`.
 
 `fire` uses the `fire` filter and `plasma` uses the `sunset` filter unless `--filter` is given.
+
+With `--gfx`, each frame is drawn with the kitty graphics protocol, which kitty, Ghostty, and iTerm2 support. Each frame is sent as an image at the same resolution as braille mode (2x4 pixels per cell), scaled by the terminal to fill the window. Every pixel is drawn solid in its own color instead of as a braille dot. At startup lull asks the terminal whether it supports the protocol and draws braille until it answers yes, so terminals without support, and tmux, keep braille.
 
 Named filters: `fire`, `noise`, `rainbow`, `sunset`.
 

@@ -68,8 +68,12 @@ func main() {
 		}
 	}
 
-	p := tea.NewProgram(screen.NewModel(name, newEffect(), rng, filter, opts.fps, opts.breakOnly))
-	if _, err := p.Run(); err != nil {
+	p := tea.NewProgram(screen.NewModel(name, newEffect(), rng, filter, opts.fps, opts.breakOnly, opts.gfx))
+	final, err := p.Run()
+	if m, ok := final.(screen.Model); ok && m.Gfx() {
+		fmt.Fprint(os.Stdout, screen.ClearKitty())
+	}
+	if err != nil {
 		fmt.Fprintf(os.Stderr, "lull: %v\n", err)
 		os.Exit(1)
 	}
@@ -81,6 +85,7 @@ type options struct {
 	effect    string
 	filter    string
 	fps       int
+	gfx       bool
 	list      bool
 }
 
@@ -111,13 +116,16 @@ func parseArgs(args []string) (options, error) {
 
 		name, value, hasValue := strings.Cut(arg[2:], "=")
 		switch name {
-		case "break", "list":
+		case "break", "gfx", "list":
 			if hasValue {
 				return opts, fmt.Errorf("flag --%s takes no value", name)
 			}
-			if name == "break" {
+			switch name {
+			case "break":
 				opts.breakOnly = true
-			} else {
+			case "gfx":
+				opts.gfx = true
+			default:
 				opts.list = true
 			}
 		case "filter", "fps":
@@ -146,7 +154,7 @@ func parseArgs(args []string) (options, error) {
 
 // printUsage writes the help text to w.
 func printUsage(w io.Writer) {
-	fmt.Fprintf(w, `usage: lull [--list] [--fps n] [--filter color] [--break] [effect]
+	fmt.Fprintf(w, `usage: lull [--list] [--fps n] [--filter color] [--break] [--gfx] [effect]
 
 effects: %s
   --break
@@ -155,6 +163,9 @@ effects: %s
     	recolor output: a hex color such as fad or #ffaadd, or one of: %s
   --fps n
     	frames per second, n from %d to %d (default %d)
+  --gfx
+    	draw with the kitty graphics protocol (kitty, ghostty, iterm2) when
+    	supported, falling back to braille
   --list
     	print available effects and exit
 `, strings.Join(effectNames(), ", "), strings.Join(filterNames(), ", "), screen.MinFPS, screen.MaxFPS, screen.MaxFPS)

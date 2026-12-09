@@ -51,6 +51,7 @@ func TestParseArgs(t *testing.T) {
 		{[]string{"starfield"}, options{fps: screen.MaxFPS, effect: "starfield"}},
 		{[]string{"--list"}, options{fps: screen.MaxFPS, list: true}},
 		{[]string{"--break"}, options{fps: screen.MaxFPS, breakOnly: true}},
+		{[]string{"--gfx"}, options{fps: screen.MaxFPS, gfx: true}},
 		{[]string{"--fps", "12"}, options{fps: 12}},
 		{[]string{"--fps=12"}, options{fps: 12}},
 		{[]string{"--filter", "fad"}, options{fps: screen.MaxFPS, filter: "fad"}},
@@ -88,6 +89,7 @@ func TestParseArgs(t *testing.T) {
 		{"--fps="},
 		{"--list=true"},
 		{"--break=false"},
+		{"--gfx=true"},
 		{"fire", "plasma"},
 	}
 	for _, args := range bad {
